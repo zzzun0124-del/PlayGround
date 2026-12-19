@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Lane Clash</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#17213d;--cream:#fff8dc;--blue:#39aaff;--red:#f05b67} 
+body{margin:0;overflow:hidden;background:#7dd2ce;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+#game{position:relative;width:100vw;height:100vh;min-height:520px;overflow:hidden;background:#70bd62}
+#topbar{position:absolute;z-index:20;top:0;left:0;width:100%;height:74px;background:#fff7df;border-bottom:5px solid #17213d;display:flex;align-items:center;justify-content:space-between;padding:8px clamp(12px,3vw,32px);box-shadow:0 4px 0 #b6a67e}
+.brand{font-weight:1000;font-size:clamp(18px,2.4vw,30px);letter-spacing:-1px}.brand b{color:#ef5a63}.timerbox{text-align:center}.timer{font-size:26px;font-weight:1000}.label{font-size:10px;font-weight:900;letter-spacing:2px;opacity:.65}.score{display:flex;gap:8px}.tower-score{width:58px;height:46px;border:3px solid var(--ink);border-radius:9px;text-align:center;font-weight:1000;font-size:19px;padding:3px}.tower-score.blue{background:#69c9ff}.tower-score.red{background:#ff8b93}
+#arena{position:absolute;left:50%;top:74px;bottom:148px;width:min(920px,100%);transform:translateX(-50%);overflow:hidden;border-left:4px solid rgba(23,33,61,.2);border-right:4px solid rgba(23,33,61,.2)}
+#lanes{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(0deg,#82c86e 50%,#a7d677 50%);background-size:48px 48px,100% 100%}
+.river{position:absolute;z-index:3;left:0;right:0;top:49%;height:9%;background:#55b8d1;border-top:4px solid #3a9eb9;border-bottom:4px solid #3a9eb9}.river:after{content:"";position:absolute;inset:25% 0 auto;height:4px;background:rgba(255,255,255,.35);transform:skewY(-3deg)}
+.bridge{position:absolute;z-index:5;left:50%;top:49%;width:78px;height:9%;transform:translateX(-50%);background:#e7c17d;border:4px solid #80643c;border-left-width:8px;border-right-width:8px;background-image:linear-gradient(90deg,transparent 72%,rgba(128,100,60,.35) 72%);background-size:16px 100%}
+.tower{position:absolute;z-index:8;width:82px;height:86px;transform:translate(-50%,-50%);text-align:center}.tower .base{position:absolute;left:8px;bottom:0;width:66px;height:54px;border:4px solid var(--ink);border-radius:7px 7px 3px 3px}.tower.blue .base{background:#65c2fb}.tower.red .base{background:#f47a80}.tower .roof{position:absolute;z-index:2;left:2px;top:4px;width:78px;height:35px;border:4px solid var(--ink);border-radius:50%;background:var(--cream)}.tower .hp{position:absolute;z-index:4;left:50%;top:-20px;transform:translateX(-50%);width:64px;height:14px;border:3px solid var(--ink);border-radius:10px;background:#eee;overflow:hidden}.tower .hp i{display:block;height:100%;background:#54b65e}.tower.blue #btowerHP i{background:#54aee9}.tower.red #rtowerHP i{background:#ef5b66}.tower .crown{position:absolute;z-index:5;left:50%;top:-3px;transform:translateX(-50%);font-size:16px}
+#kingBlue{left:50%;top:10%} #kingRed{left:50%;top:90%}
+.unit{position:absolute;z-index:12;width:42px;height:42px;transform:translate(-50%,-50%);border:3px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;box-shadow:0 5px 0 rgba(23,33,61,.18);transition:filter .1s}.unit.blue{background:#64bfff}.unit.red{background:#fa858c}.unit.enemy{filter:hue-rotate(0deg)}.unit.hit{animation:hit .12s}.unit .bar{position:absolute;left:-5px;top:-11px;width:52px;height:7px;border:2px solid var(--ink);border-radius:5px;background:#fff;overflow:hidden}.unit .bar i{display:block;height:100%;background:#55b65a}@keyframes hit{50%{filter:brightness(2)}}
+.projectile{position:absolute;z-index:18;width:8px;height:8px;border:2px solid var(--ink);border-radius:50%;background:#ffe05b;transform:translate(-50%,-50%)}
+#hand{position:absolute;z-index:30;left:0;bottom:0;width:100%;height:148px;background:#f7edc5;border-top:5px solid var(--ink);display:flex;align-items:center;justify-content:center;gap:10px;padding:10px clamp(8px,3vw,24px);box-shadow:0 -5px 0 rgba(255,255,255,.45)}
+.card{position:relative;width:min(128px,21vw);height:118px;border:4px solid var(--ink);border-radius:12px;background:#fffaf0;text-align:center;padding-top:4px;cursor:pointer;box-shadow:0 6px 0 #b8a778;transition:.12s}.card:hover:not(.disabled){transform:translateY(-5px)}.card.selected{outline:5px solid #ffe45c;transform:translateY(-8px)}.card.disabled{filter:grayscale(.8);opacity:.55;cursor:not-allowed}.card .cost{position:absolute;left:-8px;top:-10px;width:38px;height:38px;border:3px solid var(--ink);border-radius:50%;background:#c47cff;display:flex;align-items:center;justify-content:center;color:white;font-size:19px;font-weight:1000}.card .emoji{font-size:42px;height:51px}.card .name{font-size:13px;font-weight:1000}.card .type{font-size:9px;font-weight:900;letter-spacing:1px;opacity:.55}
+#elixir{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(420px,42vw);height:15px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}.elixir-fill{height:100%;width:50%;background:linear-gradient(90deg,#9a55dd,#d67cff)}
+#elixirText{position:absolute;left:calc(50% + min(220px,21vw) + 8px);bottom:6px;font-weight:1000;font-size:13px}
+#overlay{position:absolute;z-index:100;inset:0;background:rgba(23,33,61,.72);display:flex;align-items:center;justify-content:center}.panel{width:min(430px,calc(100% - 32px));border:5px solid var(--ink);border-radius:18px;background:#fff8dc;text-align:center;padding:28px 20px 24px;box-shadow:10px 10px 0 rgba(23,33,61,.35)}.panel h1{margin:0 0 8px;font-size:38px}.panel p{margin:8px 0 18px;font-weight:800}.panel button{border:4px solid var(--ink);border-radius:10px;background:#65c2fb;color:var(--ink);font-size:18px;font-weight:1000;padding:12px 28px;cursor:pointer;box-shadow:0 5px 0 #9b8d67}.hidden{display:none!important}
+#toast{position:absolute;z-index:50;top:88px;left:50%;transform:translateX(-50%);border:3px solid var(--ink);border-radius:8px;background:#fff8dc;padding:7px 12px;font-weight:1000;opacity:0;transition:.2s}#toast.show{opacity:1}
+@media(max-width:600px){#topbar{height:62px}.brand{font-size:16px}.tower-score{width:48px;height:40px;font-size:16px}.timer{font-size:21px}#arena{top:62px;bottom:132px}.tower{transform:translate(-50%,-50%) scale(.78)}#hand{height:132px;gap:5px}.card{height:104px}.card .emoji{font-size:34px;height:43px}.card .name{font-size:11px}.card .cost{width:32px;height:32px;font-size:16px}#elixirText{display:none}#elixir{width:36vw}}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="topbar"><div class="brand">LANE <b>CLASH</b></div><div class="timerbox"><div class="label">MATCH</div><div class="timer" id="timer">1:30</div></div><div class="score"><div class="tower-score blue">YOU<br><span id="blueScore">0</span></div><div class="tower-score red">RIVAL<br><span id="redScore">0</span></div></div></div>
+  <div id="arena"><div id="lanes"></div><div class="river"></div><div class="bridge"></div>
+    <div class="tower blue" id="kingBlue"><div class="crown">♛</div><div class="roof"></div><div class="base"></div><div class="hp" id="btowerHP"><i></i></div></div>
+    <div class="tower red" id="kingRed"><div class="crown">♛</div><div class="roof"></div><div class="base"></div><div class="hp" id="rtowerHP"><i></i></div></div>
+  </div>
+  <div id="hand"></div><div id="elixir"><div class="elixir-fill" id="elixirFill"></div></div><div id="elixirText"><span id="elixirNum">5</span>/10</div>
+  <div id="toast"></div>
+  <div id="overlay"><div class="panel"><h1 id="endTitle">LANE CLASH</h1><p id="endText">Break the enemy king tower. Deploy on your side of the arena.</p><button id="startBtn">BATTLE!</button></div></div>
+</div>
+<script>
+const cards=[
+ {name:'Knight',emoji:'⚔️',cost:3,hp:220,dmg:35,speed:22,range:18,team:'blue',type:'MELEE'},
+ {name:'Archer',emoji:'🏹',cost:3,hp:130,dmg:28,speed:16,range:95,team:'blue',type:'RANGED'},
+ {name:'Giant',emoji:'🪨',cost:5,hp:520,dmg:55,speed:13,range:22,team:'blue',type:'TANK'},
+ {name:'Bomber',emoji:'💣',cost:4,hp:150,dmg:42,speed:17,range:110,team:'blue',type:'SPLASH'}
+];
+let state='menu',units=[],selected=null,elixir=5,time=90,blueHP=520,redHP=520,blueScore=0,redScore=0,last=0,enemyTimer=2;
+const arena=document.querySelector('#arena'),hand=document.querySelector('#hand'),overlay=document.querySelector('#overlay'),toast=document.querySelector('#toast');
+function renderCards(){hand.innerHTML='';cards.forEach((c,i)=>{let d=document.createElement('div');d.className='card'+(selected===i?' selected':'')+(elixir<c.cost?' disabled':'');d.innerHTML=`<div class="cost">${c.cost}</div><div class="emoji">${c.emoji}</div><div class="name">${c.name}</div><div class="type">${c.type}</div>`;d.onclick=()=>{if(state!=='play'||elixir<c.cost)return;selected=selected===i?null:i;renderCards()};hand.appendChild(d)})}
+function toastMsg(t){toast.textContent=t;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),900)}
+function spawn(team,card,x,y){const c={...card,team};let u={...c,x,y,hp:c.hp,maxhp:c.hp,atk:0,el:document.createElement('div')};u.el.className='unit '+team;u.el.innerHTML=`<div class="bar"><i></i></div>${c.emoji}`;arena.appendChild(u.el);units.push(u);return u}
+function updateElixir(){document.querySelector('#elixirFill').style.width=(elixir*10)+'%';document.querySelector('#elixirNum').textContent=Math.floor(elixir);renderCards()}
+function start(){units.forEach(u=>u.el.remove());units=[];state='play';selected=null;elixir=5;time=90;blueHP=redHP=520;blueScore=redScore=0;enemyTimer=2;overlay.classList.add('hidden');updateTower();updateElixir();last=performance.now();toastMsg('DEPLOY ON YOUR SIDE');requestAnimationFrame(loop)}
+document.querySelector('#startBtn').onclick=start;
+arena.addEventListener('pointerdown',e=>{if(state!=='play'||selected===null)return;const r=arena.getBoundingRect();let y=(e.clientY-r.top)/r.height*100;if(y>48){toastMsg('DEPLOY IN YOUR HALF');return}let x=(e.clientX-r.left)/r.width*100;if(x<3||x>97)return;const c=cards[selected];if(elixir<c.cost)return;elixir-=c.cost;spawn('blue',c,x,y);updateElixir()});
+function updateTower(){const bh=Math.max(0,blueHP)/520, rh=Math.max(0,redHP)/520;document.querySelector('#btowerHP i').style.width=(bh*100)+'%';document.querySelector('#rtowerHP i').style.width=(rh*100)+'%';document.querySelector('#blueScore').textContent=blueScore;document.querySelector('#redScore').textContent=redScore}
+function end(win){state='over';document.querySelector('#endTitle').textContent=win?'VICTORY!':'DEFEAT';document.querySelector('#endText').textContent=win?'The rival king tower has fallen!':'The match is over.';document.querySelector('#startBtn').textContent='REMATCH';overlay.classList.remove('hidden')}
+function loop(now){if(state!=='play')return;let dt=Math.min(.04,(now-last)/1000);last=now;elixir=Math.min(10,elixir+dt*.22);time-=dt;enemyTimer-=dt;document.querySelector('#timer').textContent=Math.floor(time/60)+':'+String(Math.max(0,Math.ceil(time%60))).padStart(2,'0');if(time<=0){state='over';end(blueScore>=redScore);return}updateElixir();
+ if(enemyTimer<=0){enemyTimer=1.8+Math.random()*1.7;const c=cards[Math.floor(Math.random()*cards.length)],x=35+Math.random()*30,y=88+Math.random()*6;spawn('red',c,x,y)}
+ units.forEach(u=>{u.atk-=dt;let target=null,best=9999;for(const v of units){if(v.team===u.team||v.hp<=0)continue;let d=Math.hypot(v.x-u.x,v.y-u.y);if(d<best){best=d;target=v}}let towerTeam=u.team==='blue'?'red':'blue',towerHP=towerTeam==='blue'?blueHP:redHP;if(!target&&towerTeam){let tx=50,ty=towerTeam==='red'?90:10;let d=Math.hypot(tx-u.x,ty-u.y);if(d<best){best=d;target={x:tx,y:ty,hp:99999,tower:true,team:towerTeam}}}
+ if(target&&best<=u.range){if(u.atk<=0){u.atk=u.name==='Archer'?1.05:u.name==='Bomber'?1.25:.9;if(target.tower){if(target.team==='red')redHP-=u.dmg;else blueHP-=u.dmg}else{target.hp-=u.dmg;if(u.name==='Bomber'){units.forEach(v=>{if(v.team!==u.team&&v!==target&&Math.hypot(v.x-u.x,v.y-u.y)<16)v.hp-=u.dmg*.55})}target.el.classList.add('hit');setTimeout(()=>target.el&&target.el.classList.remove('hit'),100)}if(redHP<=0||blueHP<=0){updateTower();end(redHP<=0);return}updateTower()}}
+ else if(target){let dx=target.x-u.x,dy=target.y-u.y,len=Math.hypot(dx,dy)||1;u.x+=dx/len*u.speed*dt;u.y+=dy/len*u.speed*dt}
+ u.el.style.left=u.x+'%';u.el.style.top=u.y+'%';u.el.querySelector('.bar i').style.width=Math.max(0,u.hp/u.maxhp*100)+'%';});
+ units=units.filter(u=>{if(u.hp<=0){u.el.remove();if(u.team==='blue')blueScore++;else redScore++;updateTower();return false}return true});requestAnimationFrame(loop)}
+// Fix arena sizing bug on first render
+arena.getBoundingRect=()=>arena.getBoundingClientRect();renderCards();
+</script>
+</body>
+</html>
